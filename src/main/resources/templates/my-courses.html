@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Học phần của tôi - EduCourse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="navbar-container">
+        <a href="/" class="navbar-brand">
+            <i class="fas fa-graduation-cap"></i>
+            <span>EduCourse</span>
+        </a>
+        <form action="/" method="get" class="navbar-search">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" name="keyword" placeholder="Tìm kiếm học phần..."/>
+            </div>
+        </form>
+        <div class="navbar-links">
+            <a th:href="@{/}" class="nav-link"><i class="fas fa-home"></i> Trang chủ</a>
+            <a th:href="@{/my-courses}" class="nav-link active-nav"><i class="fas fa-book-open"></i> Của tôi</a>
+            <div class="nav-user-group">
+                <span class="user-badge">
+                    <i class="fas fa-user-circle"></i>
+                    <span sec:authentication="name"></span>
+                </span>
+                <form th:action="@{/logout}" method="post" style="display:inline">
+                    <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<section class="my-courses-section">
+    <div class="container">
+        <div class="page-header-banner">
+            <div class="page-header-icon"><i class="fas fa-book-open"></i></div>
+            <div>
+                <h1>Học phần của tôi</h1>
+                <p>Danh sách tất cả các học phần bạn đã đăng ký</p>
+            </div>
+            <div class="enrolled-count">
+                <span th:text="${enrollments.size()}">0</span>
+                <small>học phần</small>
+            </div>
+        </div>
+
+        <!-- Empty state -->
+        <div th:if="${enrollments == null or enrollments.isEmpty()}" class="empty-state">
+            <i class="fas fa-book-open"></i>
+            <h3>Bạn chưa đăng ký học phần nào</h3>
+            <p>Khám phá và đăng ký các học phần thú vị ngay!</p>
+            <a th:href="@{/}" class="btn-primary-sm">
+                <i class="fas fa-compass"></i> Khám phá học phần
+            </a>
+        </div>
+
+        <div class="my-courses-grid" th:if="${!enrollments.isEmpty()}">
+            <div class="my-course-card" th:each="enrollment : ${enrollments}">
+                <div class="my-course-image">
+                    <img th:if="${enrollment.course.image != null and !enrollment.course.image.isEmpty()}"
+                         th:src="${enrollment.course.image}"
+                         th:alt="${enrollment.course.name}"
+                         onerror="this.src='/images/default-course.png'"/>
+                    <div th:if="${enrollment.course.image == null or enrollment.course.image.isEmpty()}"
+                         class="my-course-img-placeholder">
+                        <i class="fas fa-book"></i>
+                    </div>
+                </div>
+                <div class="my-course-body">
+                    <div class="my-course-category"
+                         th:if="${enrollment.course.category != null}"
+                         th:text="${enrollment.course.category.name}">Category</div>
+                    <h3 th:text="${enrollment.course.name}">Tên học phần</h3>
+                    <div class="my-course-meta">
+                        <span><i class="fas fa-user-tie"></i> <span th:text="${enrollment.course.lecturer}">GV</span></span>
+                        <span><i class="fas fa-star"></i> <span th:text="${enrollment.course.credits}">3</span> tín chỉ</span>
+                    </div>
+                    <div class="enroll-info">
+                        <i class="fas fa-calendar-check"></i>
+                        Đăng ký ngày:
+                        <strong th:text="${#temporals.format(enrollment.enrollDate, 'dd/MM/yyyy')}">01/01/2024</strong>
+                    </div>
+                    <div class="enrolled-status">
+                        <i class="fas fa-check-circle"></i> Đã đăng ký
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-brand">
+            <i class="fas fa-graduation-cap"></i>
+            <span>EduCourse</span>
+        </div>
+        <p>&copy; 2024 EduCourse. Hệ thống đăng ký học phần trực tuyến.</p>
+    </div>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

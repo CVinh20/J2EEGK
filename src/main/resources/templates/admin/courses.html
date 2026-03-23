@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Quản lý học phần - EduCourse Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body class="admin-body">
+
+<!-- ADMIN NAVBAR -->
+<nav class="navbar admin-navbar">
+    <div class="navbar-container">
+        <a href="/" class="navbar-brand">
+            <i class="fas fa-graduation-cap"></i>
+            <span>EduCourse <span class="admin-tag">ADMIN</span></span>
+        </a>
+        <div class="navbar-links">
+            <a th:href="@{/}" class="nav-link"><i class="fas fa-home"></i> Trang chủ</a>
+            <a th:href="@{/admin/courses}" class="nav-link active-nav"><i class="fas fa-list"></i> Học phần</a>
+            <div class="nav-user-group">
+                <span class="user-badge">
+                    <i class="fas fa-shield-alt"></i>
+                    <span sec:authentication="name"></span>
+                </span>
+                <form th:action="@{/logout}" method="post" style="display:inline">
+                    <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="admin-layout">
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+        <div class="sidebar-menu">
+            <div class="sidebar-section">Quản lý</div>
+            <a th:href="@{/admin/courses}" class="sidebar-link active">
+                <i class="fas fa-book"></i> Học phần
+            </a>
+            <div class="sidebar-section">Navigation</div>
+            <a th:href="@{/}" class="sidebar-link">
+                <i class="fas fa-home"></i> Trang chủ
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+        <div class="admin-page-header">
+            <div>
+                <h1><i class="fas fa-book"></i> Quản lý học phần</h1>
+                <p>Thêm, sửa, xóa các học phần trong hệ thống</p>
+            </div>
+            <a th:href="@{/admin/courses/new}" class="btn-add">
+                <i class="fas fa-plus"></i> Thêm học phần
+            </a>
+        </div>
+
+        <!-- Flash messages -->
+        <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+        <!-- Search -->
+        <form action="/admin/courses" method="get" class="admin-search-form">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm kiếm học phần..."/>
+            </div>
+            <button type="submit" class="btn-search">Tìm</button>
+        </form>
+
+        <!-- Courses Table -->
+        <div class="table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Ảnh</th>
+                        <th>Tên học phần</th>
+                        <th>Tín chỉ</th>
+                        <th>Giảng viên</th>
+                        <th>Danh mục</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${courses == null or courses.isEmpty()}">
+                        <td colspan="7" class="table-empty">Chưa có học phần nào</td>
+                    </tr>
+                    <tr th:each="course, i : ${courses}">
+                        <td th:text="${i.index + 1}">1</td>
+                        <td>
+                            <img th:if="${course.image != null and !course.image.isEmpty()}"
+                                 th:src="${course.image}" class="table-img"
+                                 onerror="this.style.display='none'"/>
+                            <div th:if="${course.image == null or course.image.isEmpty()}" class="table-img-placeholder">
+                                <i class="fas fa-image"></i>
+                            </div>
+                        </td>
+                        <td class="course-name-cell" th:text="${course.name}">Tên</td>
+                        <td>
+                            <span class="credits-badge" th:text="${course.credits} + ' TC'">3 TC</span>
+                        </td>
+                        <td th:text="${course.lecturer}">GV</td>
+                        <td>
+                            <span class="category-badge" th:if="${course.category != null}" th:text="${course.category.name}">-</span>
+                            <span th:if="${course.category == null}">-</span>
+                        </td>
+                        <td class="action-cell">
+                            <a th:href="@{/admin/courses/edit/{id}(id=${course.id})}" class="btn-edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form th:action="@{/admin/courses/delete/{id}(id=${course.id})}" method="post"
+                                  onsubmit="return confirm('Bạn chắc chắn muốn xóa học phần này?')">
+                                <button type="submit" class="btn-delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" th:if="${totalPages > 1}">
+            <a th:href="@{/admin/courses(page=${currentPage - 1}, keyword=${keyword})}"
+               th:classappend="${currentPage == 0} ? 'disabled'" class="page-btn">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+            <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                <a th:href="@{/admin/courses(page=${i}, keyword=${keyword})}"
+                   th:text="${i + 1}"
+                   th:classappend="${i == currentPage} ? 'active'"
+                   class="page-btn"></a>
+            </th:block>
+            <a th:href="@{/admin/courses(page=${currentPage + 1}, keyword=${keyword})}"
+               th:classappend="${currentPage == totalPages - 1} ? 'disabled'" class="page-btn">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

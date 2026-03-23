@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${course.id == null} ? 'Thêm học phần' : 'Sửa học phần' + ' - EduCourse'">Form</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body class="admin-body">
+
+<nav class="navbar admin-navbar">
+    <div class="navbar-container">
+        <a href="/" class="navbar-brand">
+            <i class="fas fa-graduation-cap"></i>
+            <span>EduCourse <span class="admin-tag">ADMIN</span></span>
+        </a>
+        <div class="navbar-links">
+            <a th:href="@{/admin/courses}" class="nav-link"><i class="fas fa-arrow-left"></i> Quay lại</a>
+        </div>
+    </div>
+</nav>
+
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="sidebar-menu">
+            <div class="sidebar-section">Quản lý</div>
+            <a th:href="@{/admin/courses}" class="sidebar-link active">
+                <i class="fas fa-book"></i> Học phần
+            </a>
+            <div class="sidebar-section">Navigation</div>
+            <a th:href="@{/}" class="sidebar-link">
+                <i class="fas fa-home"></i> Trang chủ
+            </a>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-page-header">
+            <div>
+                <h1 th:text="${course.id == null} ? '➕ Thêm học phần mới' : '✏️ Sửa học phần'">Form</h1>
+                <p>Điền đầy đủ thông tin học phần</p>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <form th:action="@{/admin/courses/save}" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="id" th:value="${course.id}"/>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name"><i class="fas fa-book"></i> Tên học phần *</label>
+                        <input type="text" id="name" name="name" th:value="${course.name}"
+                               placeholder="Nhập tên học phần..." required/>
+                    </div>
+                    <div class="form-group">
+                        <label for="credits"><i class="fas fa-star"></i> Số tín chỉ *</label>
+                        <input type="number" id="credits" name="credits" th:value="${course.credits}"
+                               min="1" max="10" placeholder="3" required/>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="lecturer"><i class="fas fa-user-tie"></i> Giảng viên *</label>
+                        <input type="text" id="lecturer" name="lecturer" th:value="${course.lecturer}"
+                               placeholder="Tên giảng viên..." required/>
+                    </div>
+                    <div class="form-group">
+                        <label for="categoryId"><i class="fas fa-tag"></i> Danh mục</label>
+                        <select id="categoryId" name="categoryId">
+                            <option value="">-- Chọn danh mục --</option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat.id}"
+                                    th:text="${cat.name}"
+                                    th:selected="${course.category != null and course.category.id == cat.id}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="imageFile"><i class="fas fa-image"></i> Ảnh minh họa</label>
+                    <div class="file-upload-wrap">
+                        <input type="file" id="imageFile" name="imageFile"
+                               accept="image/*" onchange="previewImage(this)"/>
+                        <label for="imageFile" class="file-upload-label">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>Chọn ảnh hoặc kéo thả vào đây</span>
+                        </label>
+                    </div>
+                    <div id="imagePreviewWrap" class="image-preview-wrap" style="display:none">
+                        <img id="imagePreview" src="" alt="Preview"/>
+                        <button type="button" onclick="clearImage()" class="btn-clear-img">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <!-- Show current image -->
+                    <div th:if="${course.image != null and !course.image.isEmpty()}" class="current-image">
+                        <p><i class="fas fa-image"></i> Ảnh hiện tại:</p>
+                        <img th:src="${course.image}" class="current-img-preview"/>
+                        <p class="img-note">Upload ảnh mới để thay thế</p>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a th:href="@{/admin/courses}" class="btn-cancel">
+                        <i class="fas fa-times"></i> Hủy
+                    </a>
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-save"></i>
+                        <span th:text="${course.id == null} ? ' Thêm học phần' : ' Lưu thay đổi'"> Lưu</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
